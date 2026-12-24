@@ -25,16 +25,21 @@ const rows = data.results
   }));
 if (rows.length !== 3) throw new Error(`expected 3 file sizes, got ${rows.length}`);
 
-// No surface colour: the chart is drawn straight onto the README. A card that reads as a
-// considered figure on GitHub's white page reads as a bright rectangle punched into the
-// text on #0d1117, so the ground is left to the page and only the ink is themed.
+// Each file paints its own ground. Which file a reader gets follows the browser's or OS's
+// colour scheme, not the page the image lands on, so the light ink can end up on a dark page
+// (and the reverse); with a transparent ground the text then disappears. The two grounds are
+// GitHub's own page colours, so when the scheme and the page agree no card is visible.
+//
+// The bar colours are a blue/orange pair that stays apart under red-green colour blindness,
+// and they differ in lightness too, so the pair also survives greyscale. Each bar is named
+// under the baseline as well: colour is never the only thing telling git from AVCS.
 const THEMES = {
-  light: { ink: "#0b0b0b", ink2: "#52514e", grid: "#e6e5e1", git: "#eb6834", avcs: "#2a78d6" },
-  dark:  { ink: "#ffffff", ink2: "#c3c2b7", grid: "#33322f", git: "#d95926", avcs: "#3987e5" },
+  light: { bg: "#ffffff", ink: "#0b0b0b", ink2: "#52514e", grid: "#e6e5e1", git: "#d55e00", avcs: "#004b78" },
+  dark:  { bg: "#0d1117", ink: "#ffffff", ink2: "#c3c2b7", grid: "#33322f", git: "#d55e00", avcs: "#56b4e9" },
 };
 
-const W = 820, H = 404;
-const PAD = { t: 92, r: 28, b: 88, l: 64 };
+const W = 820, H = 420;
+const PAD = { t: 92, r: 28, b: 104, l: 64 };
 const plotW = W - PAD.l - PAD.r;
 const plotH = H - PAD.t - PAD.b;
 const max = Math.max(...rows.map((r) => r.git)) * 1.12;
@@ -59,6 +64,7 @@ function svg(theme) {
   .note { font-size: 11.5px; fill: ${c.ink2}; }
   .drop { font-size: 26px; font-weight: 700; fill: ${c.avcs}; letter-spacing: -0.5px; }
 </style>
+<rect width="${W}" height="${H}" rx="6" fill="${c.bg}"/>
 <g class="t">
 <text class="title" x="${PAD.l - 36}" y="34">Someone else's PR merged first. Now land yours.</text>
 <text class="sub" x="${PAD.l - 36}" y="55">Agent tokens on the recovery path — rebase, resolve, force-push — measured by running both systems</text>
@@ -93,7 +99,9 @@ function svg(theme) {
     // direct labels — both series, every group (3 groups × 2 is not "a number on every point")
     s += `<text class="val" x="${gx + barW / 2}" y="${y(r.git) - 8}" text-anchor="middle" fill="${c.ink}">${fmt(r.git)}</text>
 <text class="val" x="${ax + barW / 2}" y="${y(r.avcs) - 8}" text-anchor="middle" fill="${c.ink}">${fmt(r.avcs)}</text>
-<text class="axis" x="${cx}" y="${PAD.t + plotH + 22}" text-anchor="middle">${esc(r.label)} file</text>
+<text class="val" x="${gx + barW / 2}" y="${PAD.t + plotH + 16}" text-anchor="middle">git</text>
+<text class="val" x="${ax + barW / 2}" y="${PAD.t + plotH + 16}" text-anchor="middle">AVCS</text>
+<text class="axis" x="${cx}" y="${PAD.t + plotH + 34}" text-anchor="middle">${esc(r.label)} file</text>
 `;
     // Only the widest file is annotated: it is where the gap is worth pointing at, and one
     // arrow reads as a statement where three read as decoration. The label, the arrow and
